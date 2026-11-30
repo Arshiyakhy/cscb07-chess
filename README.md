@@ -14,6 +14,7 @@ Two players can play each other, play against the computer, or watch two compute
 make
 ./chess            # standard text board
 ./chess -colour    # coloured board with chess symbols
+./chess --undo     # enable unlimited undos
 ```
 
 ## Commands
@@ -25,11 +26,22 @@ make
 | `move e7 e8 Q` | moves a pawn and promotes it |
 | `move e1 g1` | castles (the king moves two squares) |
 | `move` | the computer makes its move (computer turn) |
+| `undo` | with `--undo`, takes back one move and restores the turn to whoever played it |
+| `history` | prints the game's moves in order, including computer moves and promotion choices |
+| `hint` | uses the level 4 search to suggest a legal move for the side to play |
 | `resign` | the current player gives up |
 | `setup` | builds a custom position before a game (`+ K e1`, `- e1`, `= white`, `done`) |
 | `display colour` / `display text` | switches the board style at any time |
 
 Press ctrl-D to quit and see the final score.
+
+Repeat `undo` to return to the starting position, including in games against the computer. You can undo after a game ends until you start another game, enter `setup`, or quit. If you undo the last move of a finished game, play resumes and that result is discarded.
+
+`history` works with or without `--undo`. It lists the moves still in play after any undos, one per line, for example `1. White e2 e4`. You can print the finished game's history until you start another game, enter `setup`, or quit.
+
+`hint` prints a suggested command such as `move e2 e4`. On a human turn, enter that command to play the suggestion.
+
+The game prints a threefold-repetition alert the third time a position occurs and play continues. Positions match when the pieces, side to move, castling rights, and legal en passant capture agree. The starting position counts, and `undo` removes the position it takes back from the count.
 
 ## Computer levels
 

@@ -19,3 +19,10 @@ Position Position::fromString(const std::string &str){
     if (!Position(row, col).inBounds()) return Position(-1, -1); //check for valid position
     return Position(row, col);
 }
+
+std::string Position::toString() const
+{
+    if (!inBounds())
+        return {};
+    return {static_cast<char>('a' + col), static_cast<char>('8' - row)};
+}

@@ -1,5 +1,6 @@
 #ifndef MOVE_H
 #define MOVE_H
+#include <string>
 #include "position.h"
 
 enum class MoveType{
@@ -16,6 +17,7 @@ Position to;
 MoveType type=MoveType::NORMAL;
 char promotion = ' ';
 bool operator==(const Move &other) const;
+std::string toString() const;
 };
 
 #endif

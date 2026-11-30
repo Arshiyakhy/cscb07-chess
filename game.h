@@ -4,10 +4,14 @@
 #include <istream>
 #include <ostream>
 #include <memory>
+#include <string>
+#include <unordered_map>
 #include "board.h"
 #include "player.h"
 #include "colour.h"
 #include "subject.h"
+
+class Strategy;
 
 enum class Result
 {
@@ -25,6 +29,7 @@ private:
     std::unique_ptr<Player> black;
     Colour turn;
     Result result = Result::ONGOING;
+    std::unordered_map<std::string, std::size_t> positionCounts;
 
     Player &current();                    // the player whose turn it is
     void checkGameEnd(std::ostream &out); // after a move: mate / stalemate / check
@@ -33,6 +38,9 @@ public:
     Game(Board b, std::unique_ptr<Player> w, std::unique_ptr<Player> bl, Colour startTurn);
 
     void playTurn(std::istream &args, std::ostream &out); // one "move" command
+    void undo(std::ostream &out);
+    void printHistory(std::ostream &out) const;
+    void printHint(Strategy &strategy, std::ostream &out);
     void resign(std::ostream &out);
     bool isOver() const { return result != Result::ONGOING; }
     Result getResult() const { return result; }

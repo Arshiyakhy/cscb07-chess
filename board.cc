@@ -195,31 +195,38 @@ void Board::undoMove()
         grid[row][rookFrom]->setHasMoved(false); // it had never moved, or castling wouldn't have been allowed
     }
 }
+bool Board::hasCastlingRight(Colour colour, int rookCol) const
+{
+    int row = (colour == Colour::WHITE) ? 7 : 0;
+    auto unmoved = [&](int col, char letter) {
+        const Piece *p = pieceAt(Position{row, col});
+        return p && p->getColour() == colour && std::toupper(p->symbol()) == letter && !p->getHasMoved();
+    };
+    return unmoved(4, 'K') && unmoved(rookCol, 'R');
+}
+
 std::vector<Move> Board::castlingMoves(Colour colour) const
 {
     std::vector<Move> moves;
+    bool kingside = hasCastlingRight(colour, 7);
+    bool queenside = hasCastlingRight(colour, 0);
+    if ((!kingside && !queenside) || isInCheck(colour))
+        return moves;
+
     int row = (colour == Colour::WHITE) ? 7 : 0;
     Colour enemy = (colour == Colour::WHITE) ? Colour::BLACK : Colour::WHITE;
     Position kingSq{row, 4};
-    // small helpers, only used inside this function
-    auto unmoved = [&](int col, char letter) { // own piece of this type, never moved?
-        Piece *p = pieceAt(Position{row, col});
-        return p && p->getColour() == colour && std::toupper(p->symbol()) == letter && !p->getHasMoved();
-    };
     auto empty = [&](int col)
     { return pieceAt(Position{row, col}) == nullptr; };
     auto safe = [&](int col)
     { return !isAttacked(Position{row, col}, enemy); };
 
-    // shared conditions: king on e-file, never moved, not in check right now
-    if (!unmoved(4, 'K') || isInCheck(colour))
-        return moves;
     // kingside: rook on h, f and g empty, f and g not attacked
-    if (unmoved(7, 'R') && empty(5) && empty(6) && safe(5) && safe(6))
+    if (kingside && empty(5) && empty(6) && safe(5) && safe(6))
         moves.push_back(Move{kingSq, Position{row, 6}, MoveType::CASTLE});
 
     // queenside: rook on a, b c d empty, but only d and c must be safe
-    if (unmoved(0, 'R') && empty(1) && empty(2) && empty(3) && safe(3) && safe(2))
+    if (queenside && empty(1) && empty(2) && empty(3) && safe(3) && safe(2))
         moves.push_back(Move{kingSq, Position{row, 2}, MoveType::CASTLE});
 
     return moves;
@@ -267,6 +274,46 @@ const Move *Board::lastMove() const
     if (history.empty())
         return nullptr;
     return &history.back().move;
+}
+
+std::vector<Move> Board::moveHistory() const
+{
+    std::vector<Move> moves;
+    moves.reserve(history.size());
+    for (const auto &entry : history)
+        moves.push_back(entry.move);
+    return moves;
+}
+
+std::string Board::repetitionKey(Colour turn)
+{
+    std::string key;
+    key.reserve(64 + 1 + 4 + 2);
+    for (const auto &row : grid)
+        for (const auto &piece : row)
+            key += piece ? piece->symbol() : '.';
+
+    key += turn == Colour::WHITE ? 'w' : 'b';
+    for (Colour colour : {Colour::WHITE, Colour::BLACK})
+    {
+        key += hasCastlingRight(colour, 7) ? '1' : '0';
+        key += hasCastlingRight(colour, 0) ? '1' : '0';
+    }
+
+    // Include an en passant target only if a legal capture is available.
+    const Move *last = lastMove();
+    if (last && last->type == MoveType::DOUBLE_PAWN)
+    {
+        for (const auto &move : legalMoves(turn))
+        {
+            if (move.type == MoveType::EN_PASSANT)
+            {
+                key += move.to.toString();
+                break;
+            }
+        }
+    }
+    return key;
 }
 
 bool Board::isValidSetup() const
