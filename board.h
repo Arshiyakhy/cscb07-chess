@@ -2,6 +2,7 @@
 #define BOARD_H
 #include <array>
 #include <memory>
+#include <string>
 #include "piece.h"
 #include "position.h"
 #include <iostream>
@@ -22,6 +23,7 @@ class Board
 private:
     std::array<std::array<std::unique_ptr<Piece>, 8>, 8> grid;
     std::vector<UndoInfo> history;
+    bool hasCastlingRight(Colour colour, int rookCol) const;
     std::vector<Move> castlingMoves(Colour colour) const;
 
 public:
@@ -38,6 +40,8 @@ public:
     bool isCheckmate(Colour colour);
     bool isStalemate(Colour colour);
     const Move *lastMove() const;
+    std::vector<Move> moveHistory() const;
+    std::string repetitionKey(Colour turn);
     bool isValidSetup() const;
 };
 

@@ -9,6 +9,14 @@
 #include "level4.h"
 #include "materialEvaluator.h"
 
+namespace
+{
+    std::unique_ptr<Strategy> makeSearchStrategy()
+    {
+        return std::make_unique<Level4>(std::make_unique<MaterialEvaluator>(), 3);
+    }
+}
+
 Observer *Controller::activeDisplay()
 {
     if (useColour)
@@ -27,14 +35,13 @@ std::unique_ptr<Player> Controller::makePlayer(const std::string &type)
     if (type == "computer3")
         return std::make_unique<ComputerPlayer>(std::make_unique<Level3>());
     if (type == "computer4")
-        return std::make_unique<ComputerPlayer>(
-            std::make_unique<Level4>(std::make_unique<MaterialEvaluator>(), 3));
+        return std::make_unique<ComputerPlayer>(makeSearchStrategy());
     return nullptr;
 }
 
 void Controller::startGame(std::istream &args)
 {
-    if (game)
+    if (hasActiveGame())
     {
         out << "A game is already running\n";
         return;
@@ -63,6 +70,7 @@ void Controller::startGame(std::istream &args)
         board.setupStart();
     }
 
+    finishIfOver();
     game = std::make_unique<Game>(std::move(board), std::move(white), std::move(black), turn);
     game->attach(activeDisplay());
     game->display();
@@ -70,12 +78,13 @@ void Controller::startGame(std::istream &args)
 
 void Controller::runSetup(std::istream &in)
 {
-    if (game)
+    if (hasActiveGame())
     {
         out << "Can't enter setup during a game\n";
         return;
     }
 
+    finishIfOver();
     setupBoard = Board{};
     setupTurn = Colour::WHITE;
     activeDisplay()->notify(setupBoard);
@@ -165,7 +174,8 @@ void Controller::switchDisplay(std::istream &args)
     if (game)
     {
         game->attach(activeDisplay()); // hook the new one
-        game->display();               // redraw right away
+        if (hasActiveGame())
+            game->display();
     }
 }
 
@@ -194,23 +204,47 @@ void Controller::run(std::istream &in)
         }
         else if (cmd == "move")
         {
-            if (!game)
+            if (!hasActiveGame())
             {
                 out << "No game is running\n";
                 continue;
             }
             game->playTurn(iss, out);
-            finishIfOver();
+        }
+        else if (cmd == "undo")
+        {
+            if (!allowUndo)
+                out << "Undo is disabled. Start chess with --undo to enable it.\n";
+            else if (!game)
+                out << "No game is running\n";
+            else
+                game->undo(out);
+        }
+        else if (cmd == "history")
+        {
+            if (game)
+                game->printHistory(out);
+            else
+                out << "No game history available\n";
+        }
+        else if (cmd == "hint")
+        {
+            if (!hasActiveGame())
+            {
+                out << "No game is running\n";
+                continue;
+            }
+            auto strategy = makeSearchStrategy();
+            game->printHint(*strategy, out);
         }
         else if (cmd == "resign")
         {
-            if (!game)
+            if (!hasActiveGame())
             {
                 out << "No game is running\n";
                 continue;
             }
             game->resign(out);
-            finishIfOver();
         }
         else if (cmd == "setup")
         {
@@ -225,5 +259,6 @@ void Controller::run(std::istream &in)
             out << "Unknown command\n";
         }
     }
+    finishIfOver();
     score.print(out);
 }

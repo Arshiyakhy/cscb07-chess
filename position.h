@@ -30,6 +30,7 @@ struct Position {
     bool inBounds() const; //check if position is in bounds of the chess board
     bool operator==(const Position &other) const; //check if two positions are equal
     static Position fromString(const std::string &str);//get position based on string representation of position we use static because we want to call this function without having a position object
+    std::string toString() const;
 };
 
 #endif
