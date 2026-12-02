@@ -10,6 +10,7 @@
 #include "player.h"
 #include "colour.h"
 #include "subject.h"
+#include "clock.h"
 
 class Strategy;
 
@@ -34,8 +35,10 @@ private:
     Player &current();                    // the player whose turn it is
     void checkGameEnd(std::ostream &out); // after a move: mate / stalemate / check
 
+    std::unique_ptr<Clock> clk;
+
 public:
-    Game(Board b, std::unique_ptr<Player> w, std::unique_ptr<Player> bl, Colour startTurn);
+    Game(Board b, std::unique_ptr<Player> w, std::unique_ptr<Player> bl, Colour startTurn, std::unique_ptr<Clock> c = nullptr);
 
     void playTurn(std::istream &args, std::ostream &out); // one "move" command
     void undo(std::ostream &out);

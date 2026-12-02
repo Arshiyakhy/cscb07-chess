@@ -39,7 +39,7 @@ std::unique_ptr<Player> Controller::makePlayer(const std::string &type)
     return nullptr;
 }
 
-void Controller::startGame(std::istream &args)
+void Controller::startGame(std::istream &args, int seconds)
 {
     if (hasActiveGame())
     {
@@ -57,6 +57,7 @@ void Controller::startGame(std::istream &args)
         return;
     }
 
+    std::unique_ptr<Clock> clk;
     Board board;
     Colour turn = Colour::WHITE;
     if (hasSetup)
@@ -68,10 +69,12 @@ void Controller::startGame(std::istream &args)
     else
     {
         board.setupStart();
+        if (seconds > 0)
+            clk = std::make_unique<Clock>(seconds);
     }
 
     finishIfOver();
-    game = std::make_unique<Game>(std::move(board), std::move(white), std::move(black), turn);
+    game = std::make_unique<Game>(std::move(board), std::move(white), std::move(black), turn, std::move(clk));
     game->attach(activeDisplay());
     game->display();
 }
@@ -202,6 +205,19 @@ void Controller::run(std::istream &in)
         {
             startGame(iss);
         }
+        else if (cmd == "blitz" || cmd == "Blitz")
+        {
+            startGame(iss, 300);
+        }
+        else if (cmd == "bullet" || cmd == "Bullet")
+        {
+            startGame(iss, 60);
+        }
+        else if (cmd == "Classical" || cmd == "classical")
+        {
+            startGame(iss, 1800);
+        }
+
         else if (cmd == "move")
         {
             if (!hasActiveGame())

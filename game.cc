@@ -9,8 +9,8 @@ namespace
     const char *name(Colour c) { return c == Colour::WHITE ? "White" : "Black"; }
 }
 
-Game::Game(Board b, std::unique_ptr<Player> w, std::unique_ptr<Player> bl, Colour startTurn)
-    : board{std::move(b)}, white{std::move(w)}, black{std::move(bl)}, turn{startTurn}
+Game::Game(Board b, std::unique_ptr<Player> w, std::unique_ptr<Player> bl, Colour startTurn, std::unique_ptr<Clock> c)
+    : board{std::move(b)}, white{std::move(w)}, black{std::move(bl)}, turn{startTurn}, clk{std::move(c)}
 {
     positionCounts.emplace(board.repetitionKey(turn), 1);
 }
