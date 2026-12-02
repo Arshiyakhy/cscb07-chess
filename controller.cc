@@ -8,6 +8,7 @@
 #include "pieceFactory.h"
 #include "level4.h"
 #include "materialEvaluator.h"
+#include "neuralEvaluator.h"
 
 namespace
 {
@@ -36,6 +37,8 @@ std::unique_ptr<Player> Controller::makePlayer(const std::string &type)
         return std::make_unique<ComputerPlayer>(std::make_unique<Level3>());
     if (type == "computer4")
         return std::make_unique<ComputerPlayer>(makeSearchStrategy());
+    if (type == "computer5")
+        return std::make_unique<ComputerPlayer>(std::make_unique<Level4>(std::make_unique<NeuralEvaluator>(), 3));
     return nullptr;
 }
 
@@ -53,7 +56,7 @@ void Controller::startGame(std::istream &args, int seconds)
     auto black = makePlayer(b);
     if (!white || !black)
     {
-        out << "Usage: game <human|computer1-4> <human|computer1-4>\n";
+        out << "Usage: game <human|computer1-5> <human|computer1-5>\n";
         return;
     }
 
