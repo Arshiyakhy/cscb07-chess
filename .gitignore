@@ -1,6 +1,7 @@
 *.o
 *.d
-chessml/*.npy
+chess
+ml/*.npy
 ml/*.jsonl
 ml/*.pt
 ml/venv/
