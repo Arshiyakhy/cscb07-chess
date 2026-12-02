@@ -30,7 +30,7 @@ private:
 
     Observer *activeDisplay();
     std::unique_ptr<Player> makePlayer(const std::string &type);
-    void startGame(std::istream &args);
+    void startGame(std::istream &args, int seconds = 0);
     void runSetup(std::istream &in);
     void switchDisplay(std::istream &args);
     bool hasActiveGame() const { return game && !game->isOver(); }

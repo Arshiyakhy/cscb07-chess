@@ -9,8 +9,8 @@ namespace
     const char *name(Colour c) { return c == Colour::WHITE ? "White" : "Black"; }
 }
 
-Game::Game(Board b, std::unique_ptr<Player> w, std::unique_ptr<Player> bl, Colour startTurn)
-    : board{std::move(b)}, white{std::move(w)}, black{std::move(bl)}, turn{startTurn}
+Game::Game(Board b, std::unique_ptr<Player> w, std::unique_ptr<Player> bl, Colour startTurn, std::unique_ptr<Clock> c)
+    : board{std::move(b)}, white{std::move(w)}, black{std::move(bl)}, turn{startTurn}, clk{std::move(c)}
 {
     positionCounts.emplace(board.repetitionKey(turn), 1);
 }
@@ -45,11 +45,24 @@ void Game::playTurn(std::istream &args, std::ostream &out)
         return; // same player tries again
     }
 
-    // 3. play the move FROM THE LIST (it has the right type: castle, en passant...)
+    // 3. check if the player took too long and ran out of time
+    if (clk != nullptr)
+    {
+        clk->moveMade();
+        if (clk->remaining(turn) <= 0)
+        {
+            out << name(turn) << " ran out of time. " << name(other(turn)) << " wins!\n";
+            result = (turn == Colour::WHITE) ? Result::BLACK_WINS : Result::WHITE_WINS;
+            return;
+        }
+    }
+
+    // 4. play the move FROM THE LIST (it has the right type: castle, en passant...)
     board.applyMove(*chosen);
     notifyObservers(board);
+    printClocks(out);
 
-    // 4. other side's turn, then see if the game ended
+    // 5. other side's turn, then see if the game ended
     turn = other(turn);
     if (++positionCounts[board.repetitionKey(turn)] == 3)
         out << "Threefold repetition! This position has occurred three times.\n";
@@ -58,6 +71,13 @@ void Game::playTurn(std::istream &args, std::ostream &out)
 
 void Game::undo(std::ostream &out)
 {
+
+    if (clk != nullptr)
+    {
+        out << "Undo is not available in timed games\n";
+        return;
+    }
+
     if (!board.lastMove())
     {
         out << "No moves to undo\n";
@@ -132,4 +152,14 @@ void Game::resign(std::ostream &out)
         return;
     out << name(other(turn)) << " wins!\n";
     result = (turn == Colour::WHITE) ? Result::BLACK_WINS : Result::WHITE_WINS;
+}
+
+void Game::printClocks(std::ostream &out) const
+{
+    if (clk == nullptr)
+    {
+        return;
+    }
+    out << "White " << clk->format(clk->remaining(Colour::WHITE))
+        << "  Black " << clk->format(clk->remaining(Colour::BLACK)) << "\n";
 }
