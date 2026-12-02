@@ -60,6 +60,7 @@ void Game::playTurn(std::istream &args, std::ostream &out)
     // 4. play the move FROM THE LIST (it has the right type: castle, en passant...)
     board.applyMove(*chosen);
     notifyObservers(board);
+    printClocks(out);
 
     // 5. other side's turn, then see if the game ended
     turn = other(turn);
@@ -155,7 +156,7 @@ void Game::resign(std::ostream &out)
 
 void Game::printClocks(std::ostream &out) const
 {
-    if (clk != nullptr)
+    if (clk == nullptr)
     {
         return;
     }
