@@ -152,3 +152,13 @@ void Game::resign(std::ostream &out)
     out << name(other(turn)) << " wins!\n";
     result = (turn == Colour::WHITE) ? Result::BLACK_WINS : Result::WHITE_WINS;
 }
+
+void Game::printClocks(std::ostream &out) const
+{
+    if (clk != nullptr)
+    {
+        return;
+    }
+    out << "White " << clk->format(clk->remaining(Colour::WHITE))
+        << "  Black " << clk->format(clk->remaining(Colour::BLACK)) << "\n";
+}
