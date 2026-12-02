@@ -70,6 +70,13 @@ void Game::playTurn(std::istream &args, std::ostream &out)
 
 void Game::undo(std::ostream &out)
 {
+
+    if (clk != nullptr)
+    {
+        out << "Undo is not available in timed games\n";
+        return;
+    }
+
     if (!board.lastMove())
     {
         out << "No moves to undo\n";
