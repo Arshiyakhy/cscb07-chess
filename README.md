@@ -87,3 +87,5 @@ Test input files live in `tests/`. Run one by feeding it to the program:
 ./chess < tests/valgrind.txt
 valgrind --leak-check=full ./chess < tests/valgrind.txt
 ```
+
+The training scripts for Level 5 are in [`ml/`](ml/README.md).
