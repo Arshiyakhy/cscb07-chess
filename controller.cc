@@ -207,15 +207,15 @@ void Controller::run(std::istream &in)
         }
         else if (cmd == "blitz" || cmd == "Blitz")
         {
-            startGame(iss, 300);
+            startGame(iss, 600);
         }
         else if (cmd == "bullet" || cmd == "Bullet")
         {
-            startGame(iss, 60);
+            startGame(iss, 180);
         }
         else if (cmd == "Classical" || cmd == "classical")
         {
-            startGame(iss, 1800);
+            startGame(iss, 5400);
         }
 
         else if (cmd == "move")
