@@ -45,11 +45,11 @@ int NeuralEvaluator::evaluate(const Board &b) const
         }
     }
 
-    // step 3: ReLU, then combine the 32 neurons into one number
+    // step 3: ReLU, then combine the hidden neurons into one number
     float z = NN_B2;
     for (int i = 0; i < NN_HIDDEN; ++i)
         z += NN_W2[i] * std::max(0.0f, hidden[i]);
 
-    // step 4: material + the network's correction  (NEW)
+    // step 4: material + the network's correction
     return material + static_cast<int>(z * NN_SCALE);
 }
