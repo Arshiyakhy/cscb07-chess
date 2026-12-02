@@ -45,6 +45,7 @@ public:
     void printHistory(std::ostream &out) const;
     void printHint(Strategy &strategy, std::ostream &out);
     void resign(std::ostream &out);
+    void printClocks(std::ostream &out) const;
     bool isOver() const { return result != Result::ONGOING; }
     Result getResult() const { return result; }
     const Board &getBoard() const { return board; }
