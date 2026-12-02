@@ -18,7 +18,7 @@ double Clock::remaining(Colour c) const
     if (c == Colour::WHITE)
     {
 
-        for (int i = 0; i + 1 < times.size(); i += 2)
+        for (std::size_t i = 0; i + 1 < times.size(); i += 2)
         {
             std::chrono::duration<double> gap = times[i + 1] - times[i];
             left += gap.count();
@@ -27,7 +27,7 @@ double Clock::remaining(Colour c) const
     else if (c == Colour::BLACK)
     {
 
-        for (int i = 1; i + 1 < times.size(); i += 2)
+        for (std::size_t i = 1; i + 1 < times.size(); i += 2)
         {
             std::chrono::duration<double> gap = times[i + 1] - times[i];
             left += gap.count();
